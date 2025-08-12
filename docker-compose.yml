@@ -1,0 +1,21 @@
+version: '3.8'
+services:
+  db:
+    image: postgres:15-alpine
+    environment:
+      POSTGRES_USER: user
+      POSTGRES_PASSWORD: password
+      POSTGRES_DB: nexusflow
+    ports:
+      - "5432:5432"
+  backend:
+    build:
+      context: ./apps/backend
+    depends_on:
+      - db
+    environment:
+      DATABASE_URL: postgres://user:password@db:5432/nexusflow
+    command: uvicorn main:app --host 0.0.0.0 --port 8000
+networks:
+  default:
+    name: nexusflow-network
